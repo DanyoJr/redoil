@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReOil – Descarte Consciente de Óleo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-deep: #1a3c2e;
+      --green-mid: #2d6a4f;
+      --green-fresh: #52b788;
+      --green-light: #b7e4c7;
+      --amber: #f4a261;
+      --cream: #fdf8f0;
+      --ink: #1a1a1a;
+      --muted: #6b7280;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      height: 70px;
+      background: rgba(26,60,46,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 4px 32px rgba(0,0,0,.3); }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      color: var(--white);
+      letter-spacing: -1px;
+      text-decoration: none;
+    }
+    .logo span { color: var(--green-fresh); }
+
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      font-size: .9rem; font-weight: 500;
+      letter-spacing: .4px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--green-fresh); }
+
+    .nav-cta {
+      background: var(--green-fresh);
+      color: var(--green-deep) !important;
+      padding: .45rem 1.2rem;
+      border-radius: 50px;
+      font-weight: 700 !important;
+      transition: background .2s, transform .15s !important;
+    }
+    .nav-cta:hover { background: var(--green-light) !important; transform: translateY(-1px); }
+
+    .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: .3s; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background: var(--green-deep);
+      position: relative; overflow: hidden;
+      padding: 120px 5vw 80px;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 50%, rgba(82,183,136,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(244,162,97,.08) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; opacity: .06;
+      background-image: linear-gradient(var(--green-fresh) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--green-fresh) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(82,183,136,.15);
+      border: 1px solid rgba(82,183,136,.3);
+      color: var(--green-fresh);
+      font-size: .78rem; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: .35rem 1rem; border-radius: 50px;
+      margin-bottom: 1.8rem;
+      animation: fadeUp .6s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 1.4rem;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .hero h1 em { color: var(--green-fresh); font-style: normal; }
+
+    .hero p {
+      font-size: 1.1rem; line-height: 1.7;
+      color: rgba(255,255,255,.65);
+      max-width: 520px;
+      margin-bottom: 2.4rem;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeUp .6s .3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--green-fresh);
+      color: var(--green-deep);
+      font-family: 'Syne', sans-serif;
+      font-size: .95rem; font-weight: 700;
+      padding: .85rem 2rem; border-radius: 50px;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(82,183,136,.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(82,183,136,.5); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: .5rem;
+      border: 1.5px solid rgba(255,255,255,.25);
+      color: var(--white);
+      font-size: .95rem; font-weight: 500;
+      padding: .85rem 2rem; border-radius: 50px;
+      text-decoration: none;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-ghost:hover { border-color: var(--green-fresh); background: rgba(82,183,136,.08); }
+
+    .hero-stats {
+      position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 1.5rem;
+      animation: fadeLeft .7s .4s ease both;
+      z-index: 2;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      text-align: center;
+      min-width: 160px;
+    }
+    .stat-card .num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem; font-weight: 800;
+      color: var(--green-fresh);
+      display: block;
+    }
+    .stat-card .lbl { font-size: .78rem; color: rgba(255,255,255,.5); letter-spacing: .5px; }
+
+    /* ── SECTION BASE ── */
+    section { padding: 90px 5vw; }
+
+    .section-tag {
+      display: inline-block;
+      font-size: .72rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      background: rgba(45,106,79,.1);
+      padding: .3rem .9rem; border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800; letter-spacing: -1px;
+      color: var(--green-deep);
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: 1rem; color: var(--muted); line-height: 1.7;
+      max-width: 560px;
+    }
+
+    /* ── SOBRE ── */
+    #sobre { background: var(--white); }
+
+    .sobre-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+
+    .sobre-visual {
+      position: relative;
+    }
+
+    .sobre-blob {
+      width: 100%; aspect-ratio: 1;
+      max-width: 420px;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+      border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+      display: flex; align-items: center; justify-content: center;
+      animation: morph 8s ease-in-out infinite;
+    }
+
+    .sobre-blob-icon { font-size: 6rem; }
+
+    .sobre-float {
+      position: absolute; bottom: -20px; right: -20px;
+      background: var(--amber);
+      color: var(--green-deep);
+      font-family: 'Syne', sans-serif;
+      font-size: .85rem; font-weight: 700;
+      padding: 1rem 1.4rem; border-radius: 16px;
+      line-height: 1.3;
+      box-shadow: 0 8px 24px rgba(244,162,97,.4);
+    }
+
+    .pilares {
+      display: flex; flex-direction: column; gap: 1.2rem;
+      margin-top: 2rem;
+    }
+
+    .pilar {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1.2rem 1.4rem;
+      border-radius: 12px;
+      border: 1px solid rgba(45,106,79,.1);
+      transition: background .2s, border-color .2s, transform .2s;
+      cursor: default;
+    }
+    .pilar:hover { background: rgba(45,106,79,.04); border-color: var(--green-fresh); transform: translateX(4px); }
+
+    .pilar-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+    .pilar h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: .95rem; font-weight: 700;
+      color: var(--green-deep); margin-bottom: .2rem;
+    }
+    .pilar p { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── COMO FUNCIONA ── */
+    #como { background: var(--green-deep); }
+    #como .section-tag { color: var(--green-light); background: rgba(183,228,199,.1); }
+    #como .section-title { color: var(--white); }
+    #como .section-sub { color: rgba(255,255,255,.55); }
+
+    .steps {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;
+      margin-top: 3.5rem;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute; top: 40px; left: calc(12.5% + 24px); right: calc(12.5% + 24px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--green-fresh), var(--amber));
+      z-index: 0;
+    }
+
+    .step {
+      position: relative; z-index: 1;
+      text-align: center;
+    }
+
+    .step-circle {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--green-mid);
+      border: 3px solid var(--green-fresh);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 1.2rem;
+      position: relative;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .step:hover .step-circle { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(82,183,136,.15); }
+
+    .step-num {
+      position: absolute; top: -8px; right: -8px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--amber);
+      color: var(--green-deep);
+      font-family: 'Syne', sans-serif; font-size: .72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .step h3 {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      color: var(--white); font-size: .95rem;
+      margin-bottom: .4rem;
+    }
+    .step p { font-size: .82rem; color: rgba(255,255,255,.5); line-height: 1.5; }
+
+    /* ── IMPACTO ── */
+    #impacto { background: var(--cream); }
+
+    .impacto-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .impacto-card {
+      background: var(--white);
+      border-radius: 20px; padding: 2rem;
+      border: 1px solid rgba(45,106,79,.1);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .impacto-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(45,106,79,.12); }
+
+    .impacto-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.2rem;
+    }
+
+    .impacto-card h3 {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1.05rem; color: var(--green-deep);
+      margin-bottom: .5rem;
+    }
+    .impacto-card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── CTA ── */
+    #cta {
+      background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+      text-align: center; padding: 100px 5vw;
+    }
+    #cta .section-title { color: var(--white); }
+    #cta .section-sub { color: rgba(255,255,255,.6); margin: 0 auto 2.5rem; }
+    #cta .btn-primary { font-size: 1.05rem; padding: 1rem 2.5rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0d1f17;
+      color: rgba(255,255,255,.4);
+      padding: 50px 5vw 30px;
+    }
+
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      flex-wrap: wrap; gap: 2rem;
+    }
+
+    .footer-logo .logo { font-size: 1.4rem; }
+    .footer-logo p { font-size: .82rem; margin-top: .5rem; max-width: 240px; line-height: 1.6; }
+
+    .footer-links h4 {
+      color: var(--white); font-family: 'Syne', sans-serif;
+      font-size: .85rem; font-weight: 700;
+      margin-bottom: 1rem; letter-spacing: .5px;
+    }
+    .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .footer-links a { text-decoration: none; color: rgba(255,255,255,.4); font-size: .82rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--green-fresh); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 1.5rem; flex-wrap: wrap; gap: .5rem;
+      font-size: .78rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes morph {
+      0%,100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+      25%      { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+      50%      { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+      75%      { border-radius: 60% 40% 50% 60% / 30% 70% 40% 60%; }
+    }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 900px) {
+      .hero-stats { display: none; }
+      .sobre-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .sobre-blob { max-width: 280px; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      .impacto-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 70px; left: 0; right: 0; background: var(--green-deep); padding: 1.5rem 5vw; gap: 1.2rem; }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="logo">Re<span>Oil</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#como">Como Funciona</a></li>
+    <li><a href="#impacto">Impacto</a></li>
+    <li><a href="cadastro.html" class="nav-cta">Solicitar Coleta</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🌱 Sustentabilidade em Ação</div>
+    <h1>Descarte seu óleo de forma <em>consciente</em></h1>
+    <p>A ReOil conecta você à solução certa para o descarte correto do óleo de cozinha usado. Simples, rápido e responsável com o meio ambiente.</p>
+    <div class="hero-actions">
+      <a href="cadastro.html" class="btn-primary">♻️ Solicitar Coleta</a>
+      <a href="#sobre" class="btn-ghost">Saiba mais ↓</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-card">
+      <span class="num">1L</span>
+      <span class="lbl">contamina 25mil litros<br>de água</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">1BI</span>
+      <span class="lbl">litros de óleo<br>mal descartados/ano</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">100%</span>
+      <span class="lbl">reciclável para<br>biodiesel</span>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="sobre-grid">
+    <div class="sobre-visual">
+      <div class="sobre-blob">
+        <span class="sobre-blob-icon">♻️</span>
+      </div>
+      <div class="sobre-float">
+        🌍 Economia<br>Circular
+      </div>
+    </div>
+    <div>
+      <span class="section-tag">Sobre a ReOil</span>
+      <h2 class="section-title">Uma plataforma que cuida do planeta</h2>
+      <p class="section-sub">Facilitamos a comunicação entre empresa e usuários para o descarte correto do óleo de cozinha usado, transformando um processo informal em um serviço estruturado e sustentável.</p>
+
+      <div class="pilares reveal">
+        <div class="pilar">
+          <span class="pilar-icon">🌿</span>
+          <div>
+            <h4>Sustentabilidade</h4>
+            <p>Preservação hídrica, redução da poluição e incentivo à reciclagem e economia circular.</p>
+          </div>
+        </div>
+        <div class="pilar">
+          <span class="pilar-icon">💼</span>
+          <div>
+            <h4>Empregabilidade</h4>
+            <p>Geração de oportunidades em logística, coleta, tecnologia e gestão ambiental.</p>
+          </div>
+        </div>
+        <div class="pilar">
+          <span class="pilar-icon">💡</span>
+          <div>
+            <h4>Criatividade</h4>
+            <p>Solução tecnológica inovadora para um problema ambiental cotidiano e urgente.</p>
+          </div>
+        </div>
+        <div class="pilar">
+          <span class="pilar-icon">🤝</span>
+          <div>
+            <h4>Relevância Social</h4>
+            <p>Ampliação do acesso a serviços sustentáveis e conscientização da população.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como">
+  <span class="section-tag">Processo</span>
+  <h2 class="section-title">Como funciona</h2>
+  <p class="section-sub">Em 4 passos simples, o seu óleo usado vira matéria-prima para biodiesel.</p>
+
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-circle">
+        📝
+        <span class="step-num">1</span>
+      </div>
+      <h3>Cadastre-se</h3>
+      <p>Crie sua conta com dados básicos de contato e localização.</p>
+    </div>
+    <div class="step">
+      <div class="step-circle">
+        📅
+        <span class="step-num">2</span>
+      </div>
+      <h3>Solicite a coleta</h3>
+      <p>Informe a quantidade de óleo e escolha o melhor horário.</p>
+    </div>
+    <div class="step">
+      <div class="step-circle">
+        🚛
+        <span class="step-num">3</span>
+      </div>
+      <h3>Aguarde a equipe</h3>
+      <p>Nossa equipe realizará a coleta no endereço cadastrado.</p>
+    </div>
+    <div class="step">
+      <div class="step-circle">
+        ♻️
+        <span class="step-num">4</span>
+      </div>
+      <h3>Óleo reciclado</h3>
+      <p>O óleo é transformado em biodiesel, fechando o ciclo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACTO -->
+<section id="impacto">
+  <div style="text-align:center; max-width:640px; margin:0 auto;">
+    <span class="section-tag">Impacto Ambiental</span>
+    <h2 class="section-title">Por que isso importa?</h2>
+    <p class="section-sub">O descarte incorreto de óleo causa danos sérios e evitáveis ao meio ambiente e à infraestrutura urbana.</p>
+  </div>
+
+  <div class="impacto-grid reveal">
+    <div class="impacto-card">
+      <div class="impacto-icon" style="background:rgba(45,106,79,.1)">💧</div>
+      <h3>Proteção da Água</h3>
+      <p>1 litro de óleo contamina até 25.000 litros de água. A coleta correta preserva rios, lagos e lençóis freáticos.</p>
+    </div>
+    <div class="impacto-card">
+      <div class="impacto-icon" style="background:rgba(244,162,97,.1)">🏙️</div>
+      <h3>Saneamento Urbano</h3>
+      <p>Óleo em ralos entope redes de esgoto, elevando os custos de manutenção urbana e causando transtornos.</p>
+    </div>
+    <div class="impacto-card">
+      <div class="impacto-icon" style="background:rgba(82,183,136,.1)">⚡</div>
+      <h3>Geração de Energia</h3>
+      <p>O óleo coletado é transformado em biodiesel, uma fonte de energia renovável e menos poluente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <span class="section-tag" style="background:rgba(183,228,199,.15); color:var(--green-light)">Ação</span>
+  <h2 class="section-title">Pronto para fazer a diferença?</h2>
+  <p class="section-sub">Cadastre-se gratuitamente e solicite a coleta do seu óleo de cozinha usado hoje mesmo.</p>
+  <a href="cadastro.html" class="btn-primary">Solicitar Coleta Agora →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-logo">
+      <a href="index.html" class="logo">Re<span>Oil</span></a>
+      <p>Transformando resíduo em recurso, um litro de cada vez.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Navegação</h4>
+      <ul>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#como">Como Funciona</a></li>
+        <li><a href="#impacto">Impacto Ambiental</a></li>
+        <li><a href="cadastro.html">Solicitar Coleta</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Contato</h4>
+      <ul>
+        <li><a href="#">contato@reoil.com.br</a></li>
+        <li><a href="#">(11) 9 9999-9999</a></li>
+        <li><a href="#">São Caetano do Sul – SP</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 ReOil. Todos os direitos reservados.</span>
+    <span>Fatec São Caetano do Sul · PROG SCRIPT · ADSM4</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll nav
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Hamburger
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
